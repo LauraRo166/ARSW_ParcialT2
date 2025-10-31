@@ -20,10 +20,15 @@ package edu.eci.arsw.myrestaurant.restcontrollers;
 import edu.eci.arsw.myrestaurant.model.Order;
 import edu.eci.arsw.myrestaurant.model.ProductType;
 import edu.eci.arsw.myrestaurant.model.RestaurantProduct;
+import edu.eci.arsw.myrestaurant.services.OrderServicesException;
 import edu.eci.arsw.myrestaurant.services.RestaurantOrderServicesStub;
+
+import java.util.HashMap;
 import java.util.Hashtable;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -43,6 +48,18 @@ public class OrdersAPIController {
     @GetMapping("/orders")
     public ResponseEntity<?> getOrders(){
         Map<Integer, Order> tableOrders = restaurantOrderServicesStub.getTableOrders();
-        return new ResponseEntity<>(tableOrders, HttpStatus.ACCEPTED);
+        Map<Integer, Map<String, Object>> totalOrders = new HashMap<>();
+        tableOrders.forEach((tableNumber,order) -> {
+            Map<String, Object> orderDetail = new HashMap<>();
+            orderDetail.put("Order:", order);
+            try {
+                int total = restaurantOrderServicesStub.calculateTableBill(tableNumber);
+                orderDetail.put("Total:", total);
+            } catch (OrderServicesException e) {
+                throw new RuntimeException(e);
+            }
+            totalOrders.put(tableNumber,orderDetail);
+        });
+        return new ResponseEntity<>(totalOrders, HttpStatus.ACCEPTED);
     }
 }

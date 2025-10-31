@@ -1,10 +1,12 @@
 package edu.eci.arsw.myrestaurant.services;
 
 
+import edu.eci.arsw.myrestaurant.beans.impl.BasicBillCalculator;
 import edu.eci.arsw.myrestaurant.model.Order;
 import edu.eci.arsw.myrestaurant.model.RestaurantProduct;
 import edu.eci.arsw.myrestaurant.beans.BillCalculator;
 import edu.eci.arsw.myrestaurant.model.ProductType;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
@@ -14,13 +16,13 @@ import java.util.concurrent.ConcurrentHashMap;
 @Service
 public class RestaurantOrderServicesStub implements RestaurantOrderServices {
 
-    
-    BillCalculator calc = null;
+    @Autowired
+    BasicBillCalculator calc;
 
     public RestaurantOrderServicesStub() {
     }
 
-    public void setBillCalculator(BillCalculator calc) {
+    public void setBillCalculator(BasicBillCalculator calc) {
         this.calc = calc;
     }
 
