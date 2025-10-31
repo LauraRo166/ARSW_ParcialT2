@@ -62,4 +62,23 @@ public class OrdersAPIController {
         });
         return new ResponseEntity<>(totalOrders, HttpStatus.ACCEPTED);
     }
+
+    @GetMapping("/orders/taxes")
+    public ResponseEntity<?> getOrdersTaxes(){
+        Map<Integer, Order> tableOrders = restaurantOrderServicesStub.getTableOrders();
+        Map<Integer, Map<String, Object>> totalOrders = new HashMap<>();
+        tableOrders.forEach((tableNumber,order) -> {
+            Map<String, Object> orderDetail = new HashMap<>();
+            orderDetail.put("Order:", order);
+            try {
+                int total = restaurantOrderServicesStub.calculateTableTaxesBill(tableNumber);
+                orderDetail.put("Total:", total);
+            } catch (OrderServicesException e) {
+                throw new RuntimeException(e);
+            }
+            totalOrders.put(tableNumber,orderDetail);
+        });
+        return new ResponseEntity<>(totalOrders, HttpStatus.ACCEPTED);
+    }
 }
+

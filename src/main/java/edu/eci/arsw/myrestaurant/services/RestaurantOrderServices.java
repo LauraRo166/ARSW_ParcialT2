@@ -32,5 +32,7 @@ public interface RestaurantOrderServices {
     void releaseTable(int tableNumber) throws OrderServicesException;
 
     Map<Integer,Order> getTableOrders();
-    
-}
+
+    int calculateTableTaxesBill(int tableNumber) throws OrderServicesException;
+
+    }

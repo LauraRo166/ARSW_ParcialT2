@@ -2,6 +2,7 @@ package edu.eci.arsw.myrestaurant.services;
 
 
 import edu.eci.arsw.myrestaurant.beans.impl.BasicBillCalculator;
+import edu.eci.arsw.myrestaurant.beans.impl.BillWithTaxesCalculator;
 import edu.eci.arsw.myrestaurant.model.Order;
 import edu.eci.arsw.myrestaurant.model.RestaurantProduct;
 import edu.eci.arsw.myrestaurant.beans.BillCalculator;
@@ -18,6 +19,8 @@ public class RestaurantOrderServicesStub implements RestaurantOrderServices {
 
     @Autowired
     BasicBillCalculator calc;
+    @Autowired
+    BillWithTaxesCalculator calcTaxes;
 
     public RestaurantOrderServicesStub() {
     }
@@ -89,6 +92,14 @@ public class RestaurantOrderServicesStub implements RestaurantOrderServices {
         }
     }
 
+    @Override
+    public int calculateTableTaxesBill(int tableNumber) throws OrderServicesException {
+        if (!tableOrders.containsKey(tableNumber)) {
+            throw new OrderServicesException("Mesa inexistente o ya liberada:" + tableNumber);
+        } else {
+            return calcTaxes.calculateBill(tableOrders.get(tableNumber), productsMap);
+        }
+    }
     private static final Map<String, RestaurantProduct> productsMap;
 
     private static final Map<Integer, Order> tableOrders;
